@@ -11,6 +11,8 @@ reads one reply per line: `{"ok": true, "result": ...}` or `{"ok": false, "error
 `labclient.Instrument` wraps this. The final line from the solver is
 `{"action": "submit", "result": {...}}`.
 
+The grader runs `solver.py` as an unprivileged user with `/app` read-only and no network access; each case has a 900-second wall-clock limit and at most 5000 messages. Standard output carries only protocol lines, so write diagnostics to standard error. A message that is not a JSON object with an `action` field ends the session.
+
 ### Actions
 
 - `status`: returns events left, acquisitions left, cells left per sample and the acquisition log. Changes nothing.
@@ -29,9 +31,10 @@ Limits in the practice and graded cases: event budget 560000, 40 acquisitions, 1
 For an event with marker bits (a, b, c) from the sample's cell-type mixture:
 
 - stained marker f: x_f = bright_f * gain * LogNormal(0, sigma_f) if positive, x_f = ns_median_f * gain * LogNormal(0, ns_sigma) if negative (background staining); x_f = 0 if f is not in the tube
-- detector j: y_j = autofluor_j * size + sum_f S_jf x_f + e_j, where size is log-normal (sigma 0.3) and e_j is Normal(0, sqrt(sigma_e_j^2 + kappa_j * max(signal_j, 0)))
+- detector j: y_j = autofluor_j * size + signal_j + e_j, with signal_j = sum_f S_jf x_f (autofluorescence excluded), size log-normal (sigma 0.3) and e_j Normal(0, sqrt(sigma_e_j^2 + kappa_j * max(signal_j, 0)))
 - S has unit diagonal. Cells carry S multiplied elementwise by a mismatch matrix near 1 (cells and beads do not spill identically); beads carry S exactly.
 - gain is a per-sample staining factor near 1.
+- beads: half of a tube is labelled with x_f = bead_bright_f * LogNormal(0, 0.15) for the stained marker, the other half has x_f = 0; bead background is a constant 20 in every detector (no size term); noise e_j as above.
 
 The target pattern is (1, 1, 0). Samples also contain A+ B+ C+ cells, which a gate that ignores C will call.
 

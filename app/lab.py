@@ -204,6 +204,8 @@ def evaluate(lab, result, eval_events=200000):
         f = freqs.get(smp["id"])
         try:
             est = float(f["estimate"]); lo, hi = float(f["ci"][0]), float(f["ci"][1])
+            if not (np.all(np.isfinite([est, lo, hi])) and lo <= hi):
+                raise ValueError("estimate and interval must be finite with lo <= hi")
             rec.update(estimate=est, ci=[lo, hi], abs_error=abs(est - p), rel_error=abs(est - p) / p,
                        ci_covers=bool(lo <= p <= hi), ci_rel_width=(hi - lo) / p)
         except Exception:
@@ -225,7 +227,7 @@ def check_rules(metrics):
     n_ok = n_cov = 0
     for sid, r in rows:
         if r.get("estimate") is None:
-            why.append("%s: no frequency estimate" % sid)
+            why.append("%s: no valid frequency estimate and interval" % sid)
             continue
         if r["sensitivity"] < RULES["min_sensitivity"]:
             why.append("%s: gate sensitivity %.3f" % (sid, r["sensitivity"]))
