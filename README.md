@@ -1,4 +1,4 @@
-# Virtual Lab: flow cytometry
+# Virtual Lab Task: Flow Cytometry Acquisition and Analysis
 
 Choose controls and event allocations on a simulated flow cytometer, then use the returned multichannel events to unmix spillover, set gates and estimate how common a rare cell population is in four synthetic samples. Acquisition choices change the observations and use up a shared event budget and finite sample cells.
 
