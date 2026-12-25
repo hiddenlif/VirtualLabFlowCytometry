@@ -6,6 +6,16 @@ Choose controls and event allocations on a simulated flow cytometer, then use th
 
 All specimens, measurements and instrument conditions are synthetic. This is not a validated assay or a clinical tool; the instrument model is a simplified linear-spillover model with signal-dependent noise.
 
+**The public package contains an unimplemented starter.** For an engineering project that runs on public data, see [Cytometry Gating](https://github.com/hiddenlif/CytometryGating). The two are separate and share no results.
+
+## Package status
+
+| Stage | What to expect from `practice.py` |
+|---|---|
+| On download | It prints `session failed: solver exited without submitting`, names `NotImplementedError` and exits with code 1. That is the expected first run. |
+| After you replace `app/solver.py` | It prints metrics for the one disclosed practice case. |
+| Private | The held-out cases and the grader. The practice runner does not include them. |
+
 ## Contents
 
 - `TASK.md`: scientific task, deliverable and acceptance rules.
@@ -24,7 +34,9 @@ docker run --rm virtual-lab-flow-cytometry python3 /app/practice.py
 
 The starter raises `NotImplementedError`; the practice runner reports metrics once `solver.py` submits a result.
 
-## Execution evidence
+## Private reference check
+
+This result depends on private files and cannot be reproduced from this checkout.
 
 In a local Docker run of the grader, a reference solution was accepted on 8 of 8 held-out cases (reward 1) and the unchanged starter scored 0. These are local simulator results. No blind solver trial or external review has been run, and nothing here is validated against laboratory data. A fixed acquisition plan is a valid solution, so the task does not require adaptivity.
 
